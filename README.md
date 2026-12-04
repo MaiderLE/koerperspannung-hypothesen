@@ -12,6 +12,8 @@ Dieses Dokument stellt die Vermutung und die Beobachtungen dahinter zur Prüfung
 - **Teil B:** einzelne Beobachtungen, die erst ein Blindtest bestätigen oder widerlegen kann
 - **Teil C:** Ideen, die ich geprüft und verworfen habe, mit Begründung
 
+Neue Einfälle, die noch nicht eingeordnet sind, sammle ich in der [Ideensammlung](ideen.md).
+
 Ich möchte wissen, was davon Einbildung ist und was eine Untersuchung wert sein könnte.
 
 ### English summary
