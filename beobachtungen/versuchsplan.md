@@ -41,6 +41,7 @@ Abends zur selben Uhrzeit, möglichst vor dem Blick auf das Hygrometer:
 | Luftfeuchte, Raumtemperatur | Hygrometer-Werte, nach der Bewertung abgelesen |
 | Besonderes | Krankheit oder Infekt, Medikationswechsel, Stress, Sport, ungewöhnliches Essen, Reisen; seit 4. Dezember Ort neuer Aphthen und Pickel (z. B. „Aphthe Unterlippe links“) |
 | Aphthen neu, Pickel neu | Seit 4. Dezember: Zahl neuer Aphthen und neuer Pickel, auch 0 |
+| Stuhlgänge | Seit 4. Dezember: Zahl der Stuhlgänge heute |
 
 ## Vorab festgelegte Kriterien
 
@@ -70,21 +71,23 @@ Diese Auswertung prüft den Einfall I3 aus der [Ideensammlung](../ideen.md): Hoh
 
 ### Vorbereitung der Tabelle
 
-Die Auswertung geht in Excel oder LibreOffice, in einer Kopie des Tagesprotokolls. Die Spaltenbuchstaben gelten für die Vorlage: G = Anspannung, J = Darm, K = Schlaf, Q = Aphthen neu, R = Pickel neu. Die folgenden Hilfsspalten kommen dahinter; die Formeln stehen für Zeile 2 und werden nach unten kopiert.
+Die Auswertung geht in Excel oder LibreOffice, in einer Kopie des Tagesprotokolls. Die Spaltenbuchstaben gelten für die Vorlage: G = Anspannung, J = Darm, K = Schlaf, Q = Aphthen neu, R = Pickel neu, S = Stuhlgänge. Die folgenden Hilfsspalten kommen dahinter; die Formeln stehen für Zeile 2 und werden nach unten kopiert.
 
 | Spalte | Inhalt | Formel oder Regel |
 | --- | --- | --- |
-| S | Block | Jede Phase bekommt eine eigene Nummer: Beobachtung = 1, die A- und B-Phasen von Studie 1 = 2 bis 5, von Studie 2 = 6 bis 9, Phase C = 10. Wird Studie 1 wiederholt, geht es mit 11 weiter. |
-| T | Ausschluss | 1 an Tagen mit Krankheit, Infekt oder Medikationswechsel, an den zwei Tagen danach und an allen Tagen einer abgebrochenen Phase; sonst 0. |
-| U | Schlafprobleme | `=WENN(K2="";"";10-K2)` (hohe Werte = schlechter Schlaf) |
-| V | Anspannung, phasenbereinigt | `=WENN(ODER(G2="";T2=1);"";G2-MITTELWERTWENNS(G:G;S:S;S2;T:T;0))` |
-| W | Darm, phasenbereinigt | wie V, mit J statt G |
-| X | Schlafprobleme, phasenbereinigt | wie V, mit U statt G |
-| Y | Paar gültig | `=WENN(UND(S3=S2;ANZAHL(V2;W2;V3;W3)=4);1;0)` |
-| Z | Anspannung heute | `=WENN(Y2=1;V2;"")` |
-| AA | Darm heute | `=WENN(Y2=1;W2;"")` |
-| AB | Anspannung morgen | `=WENN(Y2=1;V3;"")` |
-| AC | Darm morgen | `=WENN(Y2=1;W3;"")` |
+| T | Block | Jede Phase bekommt eine eigene Nummer: Beobachtung = 1, die A- und B-Phasen von Studie 1 = 2 bis 5, von Studie 2 = 6 bis 9, Phase C = 10. Wird Studie 1 wiederholt, geht es mit 11 weiter. |
+| U | Ausschluss | 1 an Tagen mit Krankheit, Infekt oder Medikationswechsel, an den zwei Tagen danach und an allen Tagen einer abgebrochenen Phase; sonst 0. |
+| V | Schlafprobleme | `=WENN(K2="";"";10-K2)` (hohe Werte = schlechter Schlaf) |
+| W | Anspannung, phasenbereinigt | `=WENN(ODER(G2="";U2=1);"";G2-MITTELWERTWENNS(G:G;T:T;T2;U:U;0))` |
+| X | Darm, phasenbereinigt | wie W, mit J statt G |
+| Y | Schlafprobleme, phasenbereinigt | wie W, mit V statt G |
+| Z | Stuhlgang-Abweichung | `=WENN(S2="";"";ABS(S2-MEDIAN(S:S)))` (Abstand zur eigenen üblichen Zahl; mehr und weniger Stuhlgänge zählen beide als Abweichung) |
+| AA | Stuhlgang-Abweichung, phasenbereinigt | wie W, mit Z statt G |
+| AB | Paar gültig | `=WENN(UND(T3=T2;ANZAHL(W2;X2;W3;X3)=4);1;0)` |
+| AC | Anspannung heute | `=WENN(AB2=1;W2;"")` |
+| AD | Darm heute | `=WENN(AB2=1;X2;"")` |
+| AE | Anspannung morgen | `=WENN(AB2=1;W3;"")` |
+| AF | Darm morgen | `=WENN(AB2=1;X3;"")` |
 
 Fehlende Werte bleiben leer. Eine 0 ist ein gültiger Wert und darf nie für „nicht eingetragen“ stehen. Die Phasenbereinigung zieht von jedem Wert den Mittelwert seiner Phase ab; so erzeugen die Phasenwechsel selbst keinen scheinbaren Zusammenhang.
 
@@ -95,17 +98,19 @@ Für die Ausschlüsse gilt in dieser Auswertung die Regel oben. Für H15 und H1 
 Eine Korrelation misst, wie stark zwei Messreihen gemeinsam steigen und fallen (−1 bis +1). Werte, die von Tag zu Tag ähnlich bleiben, erzeugen allein dadurch scheinbare Vorläufe. Deshalb verwende ich eine **Teilkorrelation**: Sie rechnet den Vortageswert der Größe heraus, die vorhergesagt werden soll.
 
 - **Vorwärts:** Anspannung heute mit Darm morgen, ohne den Einfluss von Darm heute
-  `=(KORREL(Z:Z;AC:AC)-KORREL(Z:Z;AA:AA)*KORREL(AA:AA;AC:AC))/WURZEL((1-KORREL(Z:Z;AA:AA)^2)*(1-KORREL(AA:AA;AC:AC)^2))`
+  `=(KORREL(AC:AC;AF:AF)-KORREL(AC:AC;AD:AD)*KORREL(AD:AD;AF:AF))/WURZEL((1-KORREL(AC:AC;AD:AD)^2)*(1-KORREL(AD:AD;AF:AF)^2))`
 - **Rückwärts:** Darm heute mit Anspannung morgen, ohne den Einfluss von Anspannung heute
-  `=(KORREL(AA:AA;AB:AB)-KORREL(Z:Z;AA:AA)*KORREL(Z:Z;AB:AB))/WURZEL((1-KORREL(Z:Z;AA:AA)^2)*(1-KORREL(Z:Z;AB:AB)^2))`
+  `=(KORREL(AD:AD;AE:AE)-KORREL(AC:AC;AD:AD)*KORREL(AC:AC;AE:AE))/WURZEL((1-KORREL(AC:AC;AD:AD)^2)*(1-KORREL(AC:AC;AE:AE)^2))`
 
 Kriterien:
 
 - **Spricht für I3:** Vorwärts ist mindestens 0,2 **und** mindestens 0,15 größer als Rückwärts.
 - **Spricht gegen I3:** Vorwärts ist kleiner als 0,1 (kein erkennbarer Vorlauf der Anspannung), **oder** Rückwärts ist mindestens 0,2 und mindestens 0,15 größer als Vorwärts (dann gehen eher die Beschwerden der Anspannung voraus).
-- **Unklar:** alle übrigen Fälle, außerdem immer, wenn es weniger als 60 gültige Paare gibt (`=SUMME(Y:Y)`).
+- **Unklar:** alle übrigen Fälle, außerdem immer, wenn es weniger als 60 gültige Paare gibt (`=SUMME(AB:AB)`).
 
-Für den Schlaf lege ich dieselben Spalten mit den Schlafproblemen (X) statt Darm (W) an und rechne dieselben Formeln. Der Schlafwert beschreibt die Nacht vor dem Eintrag. Vorwärts heißt damit: Anspannung heute mit der folgenden Nacht. Rückwärts heißt: die Nacht vor heute mit der Anspannung morgen. So vergleiche ich keine zwei Werte, die am selben Abend eingetragen wurden.
+Für den Schlaf lege ich dieselben Paarspalten mit den Schlafproblemen (Y) statt Darm (X) an und rechne dieselben Formeln. Der Schlafwert beschreibt die Nacht vor dem Eintrag. Vorwärts heißt damit: Anspannung heute mit der folgenden Nacht. Rückwärts heißt: die Nacht vor heute mit der Anspannung morgen. So vergleiche ich keine zwei Werte, die am selben Abend eingetragen wurden.
+
+Für die Stuhlgänge ebenso, mit der Stuhlgang-Abweichung (AA) statt Darm. Sie wird erst seit dem 4. Dezember 2026 erfasst; auch für sie gilt die Mindestzahl von 60 gültigen Paaren.
 
 In einer groben Simulation mit Zufallsdaten ergab sich ohne echten Vorlauf in 3 bis 5 % der Fälle „spricht für I3“. Bei einem mittleren echten Vorlauf ergab sich in 2 bis 5 % der Fälle „spricht gegen I3“.
 
@@ -120,7 +125,7 @@ Verglichen werden die Rohwerte der Darmbeschwerden, ohne ausgeschlossene Tage. J
 - **Spricht ebenfalls gegen I3:** Eine B-Phase wird abgebrochen, weil sich Darm oder Schlaf deutlich verschlechtern.
 - Sonst ist das Ergebnis einer Studie unklar oder, wenn sie nicht auswertbar ist und keiner der Gegen-Punkte zutrifft, entfällt es.
 
-Zusammengeführt: **für I3**, wenn mindestens eine Studie „für“ und keine „gegen“ ergibt; **gegen I3**, wenn mindestens eine „gegen“ und keine „für“ ergibt; sonst **unklar**. Für den Schlaf gilt dasselbe mit den Schlafproblemen.
+Zusammengeführt: **für I3**, wenn mindestens eine Studie „für“ und keine „gegen“ ergibt; **gegen I3**, wenn mindestens eine „gegen“ und keine „für“ ergibt; sonst **unklar**. Für den Schlaf gilt dasselbe mit den Schlafproblemen, für die Stuhlgänge mit der Stuhlgang-Abweichung; bei ihr zählen nur Phasen, die ab dem 4. Dezember 2026 vollständig erfasst sind.
 
 Mittelwerte einzelner Phasen schwanken schon durch Zufall um 1 bis 2 Punkte. Deshalb muss jede B-Phase für sich unter der A-Phase davor liegen.
 
@@ -140,12 +145,12 @@ Die Zahlen werden klein sein. Das Ergebnis ist deshalb nur ein Hinweis, keine En
 - **Geschwächt:** Für den Darm ergibt mindestens eine der beiden Auswertungen „spricht gegen I3“ und keine „spricht für I3“.
 - **Unklar:** alle übrigen Fälle. Entfällt Auswertung 2, ist auch ein „spricht für“ aus Auswertung 1 nur ein Hinweis.
 
-Schlaf, Aphthen und Pickel werden berichtet, ändern das Gesamturteil aber nicht.
+Die Stuhlgänge dienen als Kontrolle, weil sie gezählt und nicht eingeschätzt werden: Lautet das Gesamturteil „gestützt“, ergibt aber die Stuhlgang-Abweichung in Auswertung 1 oder 2 „spricht gegen I3“, wird das Gesamturteil zu „unklar“. Schlaf, Aphthen und Pickel werden berichtet, ändern das Gesamturteil aber nicht.
 
 ### Grenzen dieser Auswertung
 
 - Ein zeitlicher Vorlauf zeigt keine Ursache. Anspannung und Darm können beide einem dritten Einfluss folgen, etwa Essen, Wetter oder seelischer Belastung. Folgen beide einer trägen, gemeinsamen Ursache, ergab die Simulation in 10 bis 15 % der Fälle fälschlich „spricht für I3“.
-- Anspannung, Darm und Schlaf sind meine eigenen Einschätzungen vom selben Abend, ohne Verblindung. Eine gute oder schlechte Abendstimmung kann alle drei zugleich verschieben und echte Vorläufe verdecken. Unabhängiger wären Zählgrößen wie die Zahl der Stuhlgänge; sie sind bisher nicht Teil des Protokolls.
+- Anspannung, Darm und Schlaf sind meine eigenen Einschätzungen vom selben Abend, ohne Verblindung. Eine gute oder schlechte Abendstimmung kann alle drei zugleich verschieben und echte Vorläufe verdecken. Deshalb zähle ich seit dem 4. Dezember 2026 zusätzlich die Stuhlgänge. Sie decken aber nur einen Teil des Versuchs ab und erfassen nicht alle Darmbeschwerden.
 - Seit dieser Ergänzung weiß ich, dass ich eine Mitbesserung von Darm und Schlaf erwarte. Das kann meine Einträge färben.
 - Die Schwellen beruhen auf einer groben Simulation, nicht auf einer genauen Berechnung.
 
